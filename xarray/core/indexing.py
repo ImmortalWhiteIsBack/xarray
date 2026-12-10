@@ -2051,7 +2051,7 @@ class PandasIndexingAdapter(IndexingAdapter):
                 # this might not be public API
                 array = array.astype("object")
 
-        return np.asarray(array.values, dtype=dtype, copy=copy)
+        return np.asarray(array, dtype=dtype, copy=copy)
 
     @override
     def get_duck_array(self) -> np.ndarray | PandasExtensionArray:
@@ -2083,7 +2083,8 @@ class PandasIndexingAdapter(IndexingAdapter):
         elif isinstance(item, pd.Timestamp):
             # Work around for GH: pydata/xarray#1932 and numpy/numpy#10668
             # numpy fails to convert pd.Timestamp to np.datetime64[ns]
-            item = np.asarray(item.to_datetime64())
+            if item.tz is None:
+                item = np.asarray(item.to_datetime64())
         elif self.dtype != object:
             dtype = self._get_numpy_dtype()
             item = np.asarray(item, dtype=dtype)
