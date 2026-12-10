@@ -3283,6 +3283,23 @@ def test_datetime_conversion(values, unit) -> None:
         )
 
 
+def test_datetime_timezone_is_preserved_in_numpy_conversion() -> None:
+    index = pd.date_range("2017-01-01 12:00", periods=2, tz="Europe/Berlin")
+    variable = Variable("time", index)
+
+    actual = variable.to_numpy()
+
+    np.testing.assert_array_equal(actual, np.asarray(index, dtype=object))
+    assert isinstance(actual[0], pd.Timestamp)
+    assert actual[0].tz == index.tz
+
+    scalar = variable[0].to_numpy()
+    scalar_timestamp = scalar.item()
+    assert isinstance(scalar_timestamp, pd.Timestamp)
+    assert scalar_timestamp == index[0]
+    assert scalar_timestamp.tz == index.tz
+
+
 tz_ny = pytz.timezone("America/New_York")
 
 
